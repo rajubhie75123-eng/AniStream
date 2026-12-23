@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AniStream — Hindi Dub Anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #141824;
+      --card: #191e2e;
+      --accent: #ff5f1f;
+      --accent-soft: rgba(255, 95, 31, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #262d42;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11, 13, 20, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+    }
+    .brand span { color: var(--accent); }
+    .search-box {
+      flex: 1; min-width: 0; max-width: 340px; display: flex;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
+    }
+    .search-box input {
+      width: 100%; min-width: 0; background: transparent; border: none; color: var(--text);
+      padding: 7px 12px; font-size: 12px; outline: none;
+    }
+    .search-box button {
+      background: var(--accent); border: none; color: #fff; padding: 0 13px;
+      font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px; }
+    .ad-slot {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: 10px;
+      text-align: center; padding: 12px; margin: 10px 0 16px; color: var(--muted); font-size: 12px;
+    }
+
+    .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; padding: 6px 13px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 17px; font-weight: 700; padding-left: 10px; border-left: 4px solid var(--accent); }
+    .back-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .back-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Grid */
+    .anime-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .anime-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .anime-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .anime-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; cursor: pointer; transition: transform 0.15s ease;
+    }
+    .anime-card:hover { transform: translateY(-2px); }
+    .card-thumb { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #10131e; overflow: hidden; }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+    }
+    .card-body { padding: 10px; }
+    .card-title { font-size: 13px; font-weight: 700; }
+    .card-meta { margin-top: 4px; font-size: 11px; color: var(--muted); }
+
+    /* Watch View */
+    .watch-wrap { display: flex; flex-direction: column; gap: 12px; }
+    .player-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #05070c; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .player-stage iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .panel-title {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .srv-btn, .ep-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .srv-btn.active, .ep-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+
+    .anime-info {
+      display: grid; grid-template-columns: 92px 1fr; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .anime-info img { width: 92px; aspect-ratio: 2 / 3; border-radius: 8px; object-fit: cover; background: var(--card); }
+    .anime-info h1 { font-size: 19px; font-weight: 800; }
+    .anime-info p { margin-top: 6px; font-size: 13px; color: #d1d5db; }
+    .tag {
+      display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 13, 20, 0.96); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+    }
+    .bottom-nav button {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--accent); }
+    @media (min-width: 768px) { .bottom-nav { display: none; } body { padding-bottom: 24px; } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" id="brandHome">
+        <span class="brand-icon">&#9654;</span>
+        Ani<span>Stream</span>
+      </a>
+      <form class="search-box" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Search Hindi Dub..." />
+        <button type="submit">Go</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="ad-slot" id="topAdSlot">Top Ad Slot — Paste AdSense / Banner Script Here</div>
+
+    <nav class="pills" id="genrePills">
+      <button class="pill active" data-genre="All" type="button">All Hindi Dub</button>
+      <button class="pill" data-genre="Action" type="button">Action</button>
+      <button class="pill" data-genre="Fantasy" type="button">Fantasy</button>
+      <button class="pill" data-genre="Movies" type="button">Movies</button>
+    </nav>
+
+    <!-- Home View -->
+    <section id="homeView">
+      <div class="section-head">
+        <h2 class="section-title" id="homeHeading">Latest Hindi Dub</h2>
+      </div>
+      <div class="anime-grid" id="animeGrid"></div>
+    </section>
+
+    <!-- Watch View -->
+    <section class="hidden" id="watchView">
+      <div class="section-head">
+        <h2 class="section-title">Episode Player</h2>
+        <button class="back-btn" id="backToHome" type="button">&larr; Back</button>
+      </div>
+
+      <div class="watch-wrap">
+        <div class="player-stage" id="playerStage"></div>
+
+        <div class="panel">
+          <div class="panel-title">Hindi Dub Servers (2 Options)</div>
+          <div class="btn-row" id="serverRow">
+            <button class="srv-btn active" data-srv="s1" type="button">Server 1 (Hindi Dub)</button>
+            <button class="srv-btn" data-srv="s2" type="button">Server 2 (Hindi Dub)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Episodes</div>
+          <div class="ep-grid" id="episodeRow"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="back-btn" id="prevEpBtn" type="button">&larr; Prev EP</button>
+            <button class="back-btn" id="nextEpBtn" type="button">Next EP &rarr;</button>
+            <button class="back-btn" id="copyWatchLink" type="button">Copy Watch Link</button>
+          </div>
+        </div>
+
+        <div class="anime-info" id="animeInfo"></div>
+
+        <div class="ad-slot" id="belowPlayerAdSlot">Below Player Ad Slot — Paste Ad Code Here</div>
+
+        <div class="panel">
+          <div class="panel-title">More Hindi Dub Anime</div>
+          <div class="anime-grid" id="relatedGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" data-nav="home" type="button">Home</button>
+    <button data-nav="Action" type="button">Action</button>
+    <button data-nav="Movies" type="button">Movies</button>
+    <button data-nav="search" type="button">Search</button>
+  </nav>
+
+  <script>
+    let ANIME_CATALOG = [];
+
+    const state = {
+      genre: "All",
+      query: "",
+      activeAnimeId: "",
+      activeServer: "s1",
+      activeEpIndex: 0
+    };
+
+    const genrePills = document.getElementById("genrePills");
+    const homeView = document.getElementById("homeView");
+    const watchView = document.getElementById("watchView");
+    const animeGrid = document.getElementById("animeGrid");
+    const relatedGrid = document.getElementById("relatedGrid");
+    const homeHeading = document.getElementById("homeHeading");
+    const playerStage = document.getElementById("playerStage");
+    const serverRow = document.getElementById("serverRow");
+    const episodeRow = document.getElementById("episodeRow");
+    const animeInfo = document.getElementById("animeInfo");
+    const prevEpBtn = document.getElementById("prevEpBtn");
+    const nextEpBtn = document.getElementById("nextEpBtn");
+    const copyWatchLink = document.getElementById("copyWatchLink");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+
+    function escapeAttr(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function isSafeEmbedUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
+    function getActiveAnime() {
+      return ANIME_CATALOG.find((a) => a.id === state.activeAnimeId) || ANIME_CATALOG[0] || null;
+    }
+
+    function syncWatchUrl(animeId, epIdx, srv) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("anime", animeId);
+      url.searchParams.set("ep", String(epIdx));
+      url.searchParams.set("srv", srv);
+      history.replaceState(null, "", url.toString());
+    }
+
+    function clearWatchUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("anime");
+      url.searchParams.delete("ep");
+      url.searchParams.delete("srv");
+      history.replaceState(null, "", url.toString());
+    }
+
+    function showHome() {
+      watchView.classList.add("hidden");
+      genrePills.classList.remove("hidden");
+      homeView.classList.remove("hidden");
+      clearWatchUrl();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const list = ANIME_CATALOG.filter((item) => {
+        const matchGenre = state.genre === "All" || String(item.genre || "").toLowerCase() === state.genre.toLowerCase();
+        const matchQuery = !state.query || String(item.title || "").toLowerCase().includes(state.query.toLowerCase());
+        return matchGenre && matchQuery;
+      });
+
+      homeHeading.textContent = state.query
+        ? `Search: "${state.query}"`
+        : state.genre === "All"
+          ? "Latest Hindi Dub"
+          : `${state.genre} (Hindi Dub)`;
+
+      if (!list.length) {
+        animeGrid.innerHTML = `<div style="color:var(--muted);font-size:13px;">Koi anime nahi mila.</div>`;
+        return;
+      }
+
+      animeGrid.innerHTML = list.map((item) => {
+        const epCount = Array.isArray(item.episodes) ? item.episodes.length : 0;
+        return `
+          <article class="anime-card" data-id="${escapeAttr(item.id)}">
+            <div class="card-thumb">
+              <img src="${escapeAttr(item.poster)}" alt="${escapeAttr(item.title)}" loading="lazy" />
+              <span class="badge">Hindi Dub</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeAttr(item.title)}</h3>
+              <div class="card-meta">${escapeAttr(item.genre)} &bull; ${epCount} EP</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      animeGrid.querySelectorAll(".anime-card").forEach((card) => {
+        card.addEventListener("click", () => openWatch(card.dataset.id, 0, "s1"));
+      });
+    }
+
+    function renderRelated(currentAnime) {
+      if (!relatedGrid || !currentAnime) return;
+      const picks = ANIME_CATALOG.filter((item) => item.id !== currentAnime.id).slice(0, 5);
+
+      if (!picks.length) {
+        relatedGrid.innerHTML = `<div style="color:var(--muted);font-size:12px;">Aur Hindi Dub anime jald add honge.</div>`;
+        return;
+      }
+
+      relatedGrid.innerHTML = picks.map((item) => {
+        const epCount = Array.isArray(item.episodes) ? item.episodes.length : 0;
+        return `
+          <article class="anime-card" data-id="${escapeAttr(item.id)}">
+            <div class="card-thumb">
+              <img src="${escapeAttr(item.poster)}" alt="${escapeAttr(item.title)}" loading="lazy" />
+              <span class="badge">Hindi Dub</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeAttr(item.title)}</h3>
+              <div class="card-meta">${escapeAttr(item.genre)} &bull; ${epCount} EP</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      relatedGrid.querySelectorAll(".anime-card").forEach((card) => {
+        card.addEventListener("click", () => openWatch(card.dataset.id, 0, "s1"));
+      });
+    }
+
+    function openWatch(id, epIdx = 0, srv = "s1") {
+      const target = ANIME_CATALOG.find((a) => a.id === id) || ANIME_CATALOG[0];
+      if (!target) return;
+
+      const episodes = Array.isArray(target.episodes) ? target.episodes : [];
+      const safeEp = Math.max(0, Math.min(Number(epIdx) || 0, Math.max(0, episodes.length - 1)));
+
+      state.activeAnimeId = target.id;
+      state.activeEpIndex = safeEp;
+      state.activeServer = srv === "s2" ? "s2" : "s1";
+
+      homeView.classList.add("hidden");
+      genrePills.classList.add("hidden");
+      watchView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderWatch();
+    }
+
+    function renderWatch() {
+      const anime = getActiveAnime();
+      if (!anime) return;
+
+      const episodes = Array.isArray(anime.episodes) ? anime.episodes : [];
+      if (state.activeEpIndex >= episodes.length) state.activeEpIndex = 0;
+
+      const epObj = episodes[state.activeEpIndex] || {};
+      const rawUrl = epObj[state.activeServer] || epObj.s1 || epObj.s2 || "";
+      const embedUrl = isSafeEmbedUrl(rawUrl) ? rawUrl.trim() : "";
+
+      playerStage.innerHTML = embedUrl
+        ? `<iframe src="${escapeAttr(embedUrl)}" allowfullscreen="true" allow="autoplay; encrypted-media"></iframe>`
+        : `<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--muted);">Embed URL missing</div>`;
+
+      serverRow.querySelectorAll(".srv-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.srv === state.activeServer);
+      });
+
+      if (!episodes.length) {
+        episodeRow.innerHTML = `<div style="color:var(--muted);font-size:12px;">Episodes jald add honge.</div>`;
+      } else {
+        episodeRow.innerHTML = episodes.map((ep, idx) => `
+          <button class="ep-btn ${idx === state.activeEpIndex ? "active" : ""}" data-ep-idx="${idx}" type="button">
+            ${escapeAttr(ep.ep || `EP ${idx + 1}`)}
+          </button>
+        `).join("");
+
+        episodeRow.querySelectorAll(".ep-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeEpIndex = Number(btn.dataset.epIdx) || 0;
+            renderWatch();
+          });
+        });
+      }
+
+      prevEpBtn.disabled = state.activeEpIndex <= 0;
+      nextEpBtn.disabled = state.activeEpIndex >= episodes.length - 1;
+
+      animeInfo.innerHTML = `
+        <img src="${escapeAttr(anime.poster)}" alt="${escapeAttr(anime.title)}" />
+        <div>
+          <h1>${escapeAttr(anime.title)}</h1>
+          <span class="tag">Hindi Dub &bull; ${escapeAttr(anime.genre)}</span>
+          <p>${escapeAttr(anime.description || "")}</p>
+        </div>
+      `;
+
+      syncWatchUrl(anime.id, state.activeEpIndex, state.activeServer);
+      renderRelated(anime);
+    }
+
+    serverRow.querySelectorAll(".srv-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeServer = btn.dataset.srv === "s2" ? "s2" : "s1";
+        renderWatch();
+      });
+    });
+
+    prevEpBtn.addEventListener("click", () => {
+      if (state.activeEpIndex > 0) {
+        state.activeEpIndex -= 1;
+        renderWatch();
+      }
+    });
+
+    nextEpBtn.addEventListener("click", () => {
+      const anime = getActiveAnime();
+      const total = anime && Array.isArray(anime.episodes) ? anime.episodes.length : 0;
+      if (state.activeEpIndex < total - 1) {
+        state.activeEpIndex += 1;
+        renderWatch();
+      }
+    });
+
+    copyWatchLink.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyWatchLink.textContent = "Copied!";
+        setTimeout(() => { copyWatchLink.textContent = "Copy Watch Link"; }, 1500);
+      } catch (_) {}
+    });
+
+    document.getElementById("backToHome").addEventListener("click", showHome);
+
+    document.getElementById("brandHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      state.genre = "All";
+      state.query = "";
+      searchInput.value = "";
+      syncPills();
+      showHome();
+    });
+
+    function syncPills() {
+      genrePills.querySelectorAll(".pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.genre === state.genre);
+      });
+    }
+
+    genrePills.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.genre = pill.dataset.genre;
+        state.query = "";
+        syncPills();
+        showHome();
+      });
+    });
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.query = searchInput.value.trim();
+      showHome();
+    });
+
+    document.querySelectorAll(".bottom-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nav = btn.dataset.nav;
+        document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (nav === "search") {
+          showHome();
+          searchInput.focus();
+          return;
+        }
+        state.genre = nav === "home" ? "All" : nav;
+        state.query = "";
+        syncPills();
+        showHome();
+      });
+    });
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch("./episodes.json?v=" + Date.now());
+        if (!res.ok) throw new Error("Failed to load episodes.json");
+        const data = await res.json();
+        ANIME_CATALOG = Array.isArray(data) ? data : [];
+
+        if (!ANIME_CATALOG.length) {
+          animeGrid.innerHTML = `<div style="color:var(--muted);font-size:13px;">episodes.json mein abhi koi anime nahi hai.</div>`;
+          return;
+        }
+
+        state.activeAnimeId = ANIME_CATALOG[0].id;
+        renderGrid();
+
+        const params = new URLSearchParams(window.location.search);
+        const qAnime = params.get("anime");
+        const qEp = Number(params.get("ep") || 0);
+        const qSrv = params.get("srv") === "s2" ? "s2" : "s1";
+
+        if (qAnime && ANIME_CATALOG.some((a) => a.id === qAnime)) {
+          openWatch(qAnime, Number.isFinite(qEp) ? qEp : 0, qSrv);
+        }
+      } catch (err) {
+        console.error(err);
+        animeGrid.innerHTML = `<div style="color:var(--muted);font-size:13px;">episodes.json load nahi hua. File check karein.</div>`;
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
