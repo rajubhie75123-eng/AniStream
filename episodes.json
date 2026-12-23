@@ -1,0 +1,35 @@
+[
+  {
+    "id": "solo-leveling",
+    "title": "Solo Leveling",
+    "genre": "Action",
+    "poster": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjfjcW9a-zbtWN02eufilZZ9edPZSfwhbBhi_34ygqy7K6Ysp3o0kg53EW0yLr96Lk4wtTujBf3idxIk0kuw5IzOoCwEuVsZ9CuJraMb3w3vU_5RC4AdvG577h8nXbN66fp_KmJ86Z38GGC7sCeg0CEkLZDMMBLm6wT32tptX8xrRENXbVCQ3Acz826dQ1/s320/1000115859.jpg",
+    "description": "Sung Jin-Woo's rise from the weakest hunter to the Shadow Monarch in Hindi Dub.",
+    "episodes": [
+      {
+        "ep": "EP 1",
+        "s1": "https://player.abyssplayer.com/vYB_23rMi",
+        "s2": "https://player.abyssplayer.com/vYB_23rMi"
+      },
+      {
+        "ep": "EP 2",
+        "s1": "https://player.abyssplayer.com/REPLACE_EP2_S1",
+        "s2": "https://player.abyssplayer.com/REPLACE_EP2_S2"
+      }
+    ]
+  },
+  {
+    "id": "jujutsu-kaisen",
+    "title": "Jujutsu Kaisen",
+    "genre": "Action",
+    "poster": "https://placehold.co/300x450/191e2e/ff5f1f?text=Jujutsu+Kaisen",
+    "description": "Yuji Itadori Hindi Dub action series.",
+    "episodes": [
+      {
+        "ep": "EP 1",
+        "s1": "https://player.abyssplayer.com/REPLACE_JJK_S1",
+        "s2": "https://player.abyssplayer.com/REPLACE_JJK_S2"
+      }
+    ]
+  }
+]
